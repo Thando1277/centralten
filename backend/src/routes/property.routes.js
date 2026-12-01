@@ -16,4 +16,6 @@ router.get("/:propertyId", authenticateUser, loadUserProfile, authorizeRoles("la
 
 router.put("/:propertyId", authenticateUser, loadUserProfile, authorizeRoles("landlord"), propertyController.updateProperty);
 
+router.patch("/:propertyId/archive", authenticateUser, loadUserProfile, authorizeRoles("landlord"), propertyController.archiveProperty);
+
 module.exports = router;

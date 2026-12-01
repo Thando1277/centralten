@@ -9,7 +9,7 @@ const createProperty = async (req, res) => {
 
         const validationError = propertyValidator.validateProperty(propertyData);
 
-        if(validationError){
+        if (validationError) {
             return res.status(400).json({
                 success: false,
                 message: validationError
@@ -33,7 +33,7 @@ const createProperty = async (req, res) => {
 }
 
 const getProperties = async (req, res) => {
-    try{
+    try {
         const properties = await propertyService.getProperties(req.accessToken);
 
         return res.status(200).json({
@@ -41,7 +41,7 @@ const getProperties = async (req, res) => {
             properties
         });
 
-    }catch(error){
+    } catch (error) {
         console.error("Get proeprties error, ", error);
 
         return res.status(500).json({
@@ -52,7 +52,7 @@ const getProperties = async (req, res) => {
 }
 
 const getPropertyById = async (req, res) => {
-    try{
+    try {
         const propertyId = req.params.propertyId;
 
         const property = await propertyService.getPropertyById(propertyId, req.accessToken);
@@ -62,24 +62,31 @@ const getPropertyById = async (req, res) => {
             property
         });
 
-    }catch(error){
+    } catch (error) {
+        if(error.code === "PGRST116"){
+            return res.status(404).json({
+                success: false,
+                message: "Property not found."
+            })
+        }
+
         console.error("Get property by ID error, ", error);
 
         return res.status(500).json({
             success: false,
-            message: "Unable to retreive property."
+            message: "Unable to retrieve property."
         });
     }
 }
 
 const updateProperty = async (req, res) => {
-    try{
+    try {
         const propertyId = req.params.propertyId;
         const propertyData = req.body;
 
         const validationError = propertyValidator.validateProperty(propertyData);
 
-        if(validationError){
+        if (validationError) {
             return res.status(400).json({
                 success: false,
                 message: validationError
@@ -99,8 +106,8 @@ const updateProperty = async (req, res) => {
         });
 
 
-    }catch(error){
-        if(error.code === "PGRST116"){
+    } catch (error) {
+        if (error.code === "PGRST116") {
             return res.status(404).json({
                 success: false,
                 message: "Property not found."
@@ -116,9 +123,40 @@ const updateProperty = async (req, res) => {
     }
 }
 
+const archiveProperty = async (req, res) => {
+
+    try {
+        const propertyId = req.params.propertyId;
+
+        const property = await propertyService.archiveProperty(propertyId, req.accessToken);
+
+        return res.status(200).json({
+            success: true,
+            message: "Property archived successfully.",
+            property
+        });
+
+    } catch (error) {
+        if(error.code === "PGRST116"){
+            return res.status(404).json({
+                success: false,
+                message: "Property not found."
+            })
+        }
+
+        console.error("Archive property error, ", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to archive property."
+        })
+    }
+}
+
 module.exports = {
     createProperty,
     getProperties,
     getPropertyById,
-    updateProperty
+    updateProperty,
+    archiveProperty
 }

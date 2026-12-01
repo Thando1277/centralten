@@ -106,9 +106,30 @@ const updateProperty = async (propertyId, propertyData, accessToken) => {
 
     return data;
 }
+
+const archiveProperty = async (propertyId, accessToken) => {
+    const userSupabase = createUserClient(accessToken);
+
+    const { data, error} = await userSupabase
+        .from("properties")
+        .update({
+            is_archived: true
+        })
+        .eq("property_id", propertyId)
+        .select()
+        .single();
+    
+    if(error){
+        throw error;
+    }
+
+    return data;
+};
+
 module.exports = {
     createProperty,
     getProperties,
     getPropertyById,
-    updateProperty
+    updateProperty,
+    archiveProperty
 }
